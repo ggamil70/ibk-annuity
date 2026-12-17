@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>IBK 8% 평생보증 연금 계산기</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="내 연금 8% 보증 계산기 | IBK 평생보증 변액연금">
+<meta property="og:description" content="20년간 연단리 8%, 이후 연단리 5% 최저보증! 내 나이·월 납입액으로 예상 연금액을 바로 계산해 보세요.">
+<meta property="og:image" content="https://ggamil70.github.io/ibk-annuity/banner.png">
+<meta property="og:url" content="https://ggamil70.github.io/ibk-annuity/">
+<style>
+  :root {
+    --bg: #F5F6F8;
+    --surface: #FFFFFF;
+    --surface-2: #EEF1F5;
+    --ink: #111827;
+    --ink-2: #4B5563;
+    --ink-3: #6B7280;
+    --navy: #0F2744;
+    --navy-2: #193A63;
+    --gold: #B9831E;
+    --gold-soft: #FDF6E7;
+    --emerald: #0F766E;
+    --border: #E2E6EC;
+    --shadow: 0 4px 18px rgba(15, 39, 68, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0B111A;
+      --surface: #131C29;
+      --surface-2: #1B2738;
+      --ink: #F3F4F6;
+      --ink-2: #CBD5E1;
+      --ink-3: #94A3B8;
+      --navy: #1E3A5F;
+      --navy-2: #284D7E;
+      --gold: #E2B04A;
+      --gold-soft: rgba(226, 176, 74, 0.14);
+      --emerald: #2DD4BF;
+      --border: #243245;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+  }
+
+  .hero-header {
+    background: linear-gradient(135deg, var(--navy) 0%, #16365E 100%);
+    color: #FFFFFF;
+    border-radius: 18px;
+    padding: 20px 20px 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #FDE68A;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .hero-header h1 {
+    margin: 0 0 6px;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .hero-header p {
+    margin: 0;
+    font-size: 13.5px;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 760px) {
+    .grid {
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: start;
+    }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+
+  .sec-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .field { margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+  .label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .label {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .val-num {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  @media (prefers-color-scheme: dark) {
+    .val-num { color: var(--gold); }
+  }
+
+  .seg {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 6px;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 11px;
+  }
+  .seg button {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 8px 4px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+  .seg button.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink-2);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .chip.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #FFFFFF;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--navy);
+    height: 6px;
+    cursor: pointer;
+  }
+  @media (prefers-color-scheme: dark) {
+    input[type="range"] { accent-color: var(--gold); }
+  }
+
+  .hint {
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-top: 5px;
+  }
+  .hint.warn {
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  /* Result Card */
+  .result-hero {
+    background: var(--gold-soft);
+    border: 1px solid rgba(185, 131, 30, 0.28);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .result-sub {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .result-big {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 27px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+  .result-mult {
+    display: inline-block;
+    margin-left: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--emerald);
+    background: rgba(15, 118, 110, 0.1);
+    padding: 2px 8px;
+    border-radius: 999px;
+    vertical-align: middle;
+  }
+
+  .bar-group {
+    margin: 14px 0 12px;
+    display: grid;
+    gap: 8px;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 76px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+  }
+  .bar-track {
+    height: 10px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill-principal {
+    height: 100%;
+    background: #94A3B8;
+    border-radius: 999px;
+  }
+  .bar-fill-guarantee {
+    height: 100%;
+    background: linear-gradient(90deg, var(--navy) 0%, var(--gold) 100%);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+  .mono {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-weight: 700;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .stat-box {
+    background: var(--surface-2);
+    border-radius: 12px;
+    padding: 11px 12px;
+  }
+  .stat-k { font-size: 11.5px; color: var(--ink-3); margin-bottom: 3px; }
+  .stat-v {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .disclaimer {
+    margin-top: 12px;
+    font-size: 11.8px;
+    color: var(--ink-3);
+    background: var(--surface-2);
+    padding: 10px 12px;
+    border-radius: 10px;
+    line-height: 1.45;
+  }
+
+  .cta-wrap {
+    margin-top: 14px;
+    display: grid;
+    gap: 8px;
+  }
+  .btn-primary {
+    width: 100%;
+    border: none;
+    background: var(--navy);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 14px 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: opacity 0.15s;
+  }
+  .btn-primary:active { opacity: 0.85; }
+  .btn-secondary {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .check-list {
+    margin-top: 14px;
+    display: grid;
+    gap: 8px;
+  }
+  .check-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 15px;
+  }
+  .check-item strong {
+    display: block;
+    font-size: 13.5px;
+    margin-bottom: 3px;
+  }
+  .check-item p {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(20px);
+    background: #111827;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 16px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 99;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero-header">
+    <div class="hero-badge">🛡️ IBK연금보험 · 연금액 평생보증받는 변액연금</div>
+    <h1>내 연금 8% 보증 계산기</h1>
+    <p>20년간 연단리 8%, 이후 연단리 5% 최저보증 구조로 노후 연금 재원을 미리 계산해 보세요.</p>
+  </header>
+
+  <div class="grid">
+    <!-- Left: Controls -->
+    <section class="card">
+      <div class="sec-title">
+        <span>가입 조건 선택</span>
+        <span style="font-size:12px;color:var(--ink-3);font-weight:500;">만 0~68세 가입 가능</span>
+      </div>
+
+      <div class="field">
+        <div class="label-row"><span class="label">성별</span></div>
+        <div class="seg" id="genderSeg">
+          <button type="button" data-val="F" class="active">여성</button>
+          <button type="button" data-val="M">남성</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <span class="label">현재 나이 (만 0~68세)</span>
+          <span class="val-num" id="ageLabel">40세</span>
+        </div>
+        <input type="range" id="ageRange" min="0" max="68" step="1" value="40">
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <span class="label">납입 기간 (1년 단위)</span>
+          <span class="val-num" id="payYearsLabel">10년납</span>
+        </div>
+        <div class="chips" id="payChips">
+          <button type="button" class="chip" data-val="5">5년</button>
+          <button type="button" class="chip" data-val="7">7년</button>
+          <button type="button" class="chip active" data-val="10">10년</button>
+          <button type="button" class="chip" data-val="15">15년</button>
+          <button type="button" class="chip" data-val="20">20년</button>
+          <button type="button" class="chip" data-val="30">30년</button>
+        </div>
+        <input type="range" id="payRange" min="1" max="30" step="1" value="10">
+        <div class="hint" id="minPremHint">10년 이상 납입은 월 20만원부터 가입 가능해요.</div>
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <span class="label">월 납입 보험료</span>
+          <span class="val-num" id="premLabel">30만원</span>
+        </div>
+        <div class="chips" id="premChips">
+          <button type="button" class="chip" data-val="20">20만</button>
+          <button type="button" class="chip active" data-val="30">30만</button>
+          <button type="button" class="chip" data-val="50">50만</button>
+          <button type="button" class="chip" data-val="100">100만</button>
+          <button type="button" class="chip" data-val="150">150만</button>
+        </div>
+        <input type="range" id="premRange" min="20" max="300" step="5" value="30">
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <span class="label">연금 개시 나이 (만 30~80세)</span>
+          <span class="val-num" id="startAgeLabel">65세</span>
+        </div>
+        <div class="chips" id="startChips">
+          <button type="button" class="chip" data-val="55">55세</button>
+          <button type="button" class="chip" data-val="60">60세</button>
+          <button type="button" class="chip active" data-val="65">65세</button>
+          <button type="button" class="chip" data-val="70">70세</button>
+          <button type="button" class="chip" data-val="75">75세</button>
+        </div>
+        <input type="range" id="startRange" min="45" max="80" step="1" value="65">
+        <div class="hint" id="deferHint">거치 기간 포함 총 25년 운용 후 개시</div>
+      </div>
+    </section>
+
+    <!-- Right: Results & CTA -->
+    <section class="card">
+      <div class="sec-title">
+        <span>최저보증 계산 결과</span>
+        <span style="font-size:12px;color:var(--ink-3);font-weight:500;">단리 8% / 5% 기준</span>
+      </div>
+
+      <div class="result-hero">
+        <div class="result-sub">연금 개시 시점 예상 최저보증 기준금액</div>
+        <div>
+          <span class="result-big" id="resBase">8,460만원</span>
+          <span class="result-mult" id="resMult">원금의 2.35배</span>
+        </div>
+      </div>
+
+      <div class="bar-group">
+        <div class="bar-row">
+          <span>납입 원금</span>
+          <div class="bar-track"><div class="bar-fill-principal" id="barPrincipal" style="width:42%"></div></div>
+          <span class="mono" id="resPrincipal">3,600만</span>
+        </div>
+        <div class="bar-row">
+          <span>보증 기준액</span>
+          <div class="bar-track"><div class="bar-fill-guarantee" id="barGuarantee" style="width:100%"></div></div>
+          <span class="mono" id="resBaseShort">8,460만</span>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-k">참고 예상 월 수령액 (종신형 예시)</div>
+          <div class="stat-v" id="resMonthly">약 30~35만원</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-k">적용 보증 구조</div>
+          <div class="stat-v" id="resRateDesc">20년 8% + 5년 5%</div>
+        </div>
+      </div>
+
+      <div class="disclaimer">
+        ※ 위 금액은 납입원금 기준 연단리(20년 8%, 이후 5%)로 산출한 <strong>참고용 추산치</strong>입니다. 실제 최저기준연금액과 매년 받는 연금액은 성별·가입연령·보증비용·18종 수령방식별 지급률에 따라 달라지므로 <strong>정확한 가입설계서</strong>로 확인해 드립니다.
+      </div>
+
+      <div class="cta-wrap">
+        <button type="button" class="btn-primary" id="copyBtn">📋 내 조건 요약 만들기 (복사해서 상담 신청)</button>
+        <div id="summaryBox" style="display:none;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;">
+          <div style="font-size:12px;color:var(--ink-3);margin-bottom:6px;">아래 문구를 길게 눌러 복사한 뒤 카톡으로 보내주세요.</div>
+          <pre id="summaryText" style="margin:0;white-space:pre-wrap;font-family:inherit;font-size:12.5px;color:var(--ink);user-select:all;-webkit-user-select:all;"></pre>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Key Checkpoints -->
+  <section class="check-list">
+    <div class="check-item">
+      <strong>1. 단리 8% 최저보증은 '연금 수령' 전용 안전장치예요</strong>
+      <p>중도 해지하거나 해약환급금으로 일시 수령할 때는 적용되지 않고, 노후에 평생 연금으로 받을 때 최저기준연금액을 보장해 줍니다.</p>
+    </div>
+    <div class="check-item">
+      <strong>2. 펀드 수익이 더 잘 나오면 그만큼 더 받아요</strong>
+      <p>변액연금이라 펀드 운용 실적이 보증금액보다 크면 실제 적립금 기준으로 더 많은 연금을 받을 수 있습니다.</p>
+    </div>
+    <div class="check-item">
+      <strong>3. 추가납입 최대 50% · 중도인출 60% 이내 가능</strong>
+      <p>여유 자금이 생길 땐 기본보험료의 최대 50%(총 2배수 한도)까지 추가납입할 수 있고, 급할 땐 가입 1년 후부터 해약환급금의 60% 이내 중도인출도 됩니다.</p>
+    </div>
+    <div class="check-item">
+      <strong>4. 10년 이상 유지 시 비과세 혜택 체크</strong>
+      <p>월납 150만원 이하 등 세법상 비과세 요건을 충족해 10년 이상 유지하면 연금 수령 시 이자소득세 비과세 혜택을 받을 수 있습니다.</p>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast">설계 조건을 복사했어요! 카톡이나 블로그에 붙여넣어 주세요.</div>
+
+<script>
+  const state = {
+    gender: localStorage.getItem('ibk_gender') || 'F',
+    age: Number(localStorage.getItem('ibk_age')) || 40,
+    payYears: Number(localStorage.getItem('ibk_payYears')) || 10,
+    prem: Number(localStorage.getItem('ibk_prem')) || 30,
+    startAge: Number(localStorage.getItem('ibk_startAge')) || 65
+  };
+
+  const el = (id) => document.getElementById(id);
+
+  function saveState() {
+    localStorage.setItem('ibk_gender', state.gender);
+    localStorage.setItem('ibk_age', String(state.age));
+    localStorage.setItem('ibk_payYears', String(state.payYears));
+    localStorage.setItem('ibk_prem', String(state.prem));
+    localStorage.setItem('ibk_startAge', String(state.startAge));
+  }
+
+  function formatManwon(man) {
+    const rounded = Math.round(man);
+    if (rounded >= 10000) {
+      const eok = Math.floor(rounded / 10000);
+      const rest = rounded % 10000;
+      return rest > 0 ? `${eok}억 ${rest.toLocaleString()}만원` : `${eok}억원`;
+    }
+    return `${rounded.toLocaleString()}만원`;
+  }
+
+  function calc() {
+    const minPrem = state.payYears <= 7 ? 30 : 20;
+    if (state.prem < minPrem) state.prem = minPrem;
+    el('premRange').min = String(minPrem);
+
+    const minKeepYears = state.payYears <= 5 ? 7 : Math.max(state.payYears, 5);
+    const minStartAge = Math.min(80, Math.max(30, state.age + minKeepYears));
+    if (state.startAge < minStartAge) state.startAge = minStartAge;
+    el('startRange').min = String(minStartAge);
+
+    const totalHoldYears = state.startAge - state.age;
+    const totalMonths = state.payYears * 12;
+    const principalMan = state.prem * totalMonths;
+
+    // 월별 납입금에 대해 연금개시 시점까지 보유기간 t년 기준 20년 8%, 이후 5% 단리 적용
+    let guaranteedMan = 0;
+    for (let m = 0; m < totalMonths; m++) {
+      const heldYears = totalHoldYears - (m / 12);
+      const y1 = Math.min(Math.max(heldYears, 0), 20);
+      const y2 = Math.max(heldYears - 20, 0);
+      guaranteedMan += state.prem * (1 + 0.08 * y1 + 0.05 * y2);
+    }
+
+    // 참고용 보증비용/구조 감안 보수적 조정(약 95% 수준 표시)
+    const estBaseMan = guaranteedMan * 0.95;
+    const mult = estBaseMan / principalMan;
+
+    // 연금개시 나이/성별별 개략 지급률 범위 (참고치)
+    let rateLow = 0.041, rateHigh = 0.047;
+    if (state.startAge >= 70) { rateLow = 0.052; rateHigh = 0.062; }
+    else if (state.startAge >= 65) { rateLow = 0.044; rateHigh = 0.051; }
+    else if (state.startAge < 60) { rateLow = 0.035; rateHigh = 0.042; }
+    if (state.gender === 'M') { rateLow += 0.002; rateHigh += 0.003; }
+
+    const monLow = Math.round((estBaseMan * rateLow) / 12);
+    const monHigh = Math.round((estBaseMan * rateHigh) / 12);
+
+    // UI updates
+    document.querySelectorAll('#genderSeg button').forEach(b => b.classList.toggle('active', b.dataset.val === state.gender));
+    document.querySelectorAll('#payChips button').forEach(b => b.classList.toggle('active', Number(b.dataset.val) === state.payYears));
+    el('payRange').value = state.payYears;
+    document.querySelectorAll('#premChips button').forEach(b => {
+      const v = Number(b.dataset.val);
+      b.style.display = v < minPrem ? 'none' : '';
+      b.classList.toggle('active', v === state.prem);
+    });
+    document.querySelectorAll('#startChips button').forEach(b => {
+      const v = Number(b.dataset.val);
+      b.style.display = v < minStartAge ? 'none' : '';
+      b.classList.toggle('active', v === state.startAge);
+    });
+
+    el('ageRange').value = state.age;
+    el('premRange').value = state.prem;
+    el('startRange').value = state.startAge;
+
+    el('ageLabel').textContent = `만 ${state.age}세`;
+    el('payYearsLabel').textContent = `${state.payYears}년납`;
+    el('premLabel').textContent = `${state.prem.toLocaleString()}만원`;
+    el('startAgeLabel').textContent = `만 ${state.startAge}세`;
+
+    const hintEl = el('minPremHint');
+    if (state.payYears <= 7) {
+      hintEl.textContent = `${state.payYears}년납은 최소 월 30만원부터 가입 가능해요.`;
+      hintEl.className = 'hint warn';
+    } else {
+      hintEl.textContent = `10년 이상 납입은 최소 월 20만원부터 가능해요.`;
+      hintEl.className = 'hint';
+    }
+
+    const deferYears = totalHoldYears - state.payYears;
+    el('deferHint').textContent = deferYears > 0
+      ? `${state.payYears}년 납입 + ${deferYears}년 거치 (총 ${totalHoldYears}년 운용)`
+      : `${state.payYears}년 납입 후 바로 연금 개시`;
+
+    el('resBase').textContent = formatManwon(estBaseMan);
+    el('resMult').textContent = `원금의 ${mult.toFixed(2)}배`;
+    el('resPrincipal').textContent = formatManwon(principalMan);
+    el('resBaseShort').textContent = formatManwon(estBaseMan);
+    el('barPrincipal').style.width = `${Math.max(12, Math.round((principalMan / estBaseMan) * 100))}%`;
+    el('resMonthly').textContent = `약 ${monLow.toLocaleString()}~${monHigh.toLocaleString()}만원`;
+
+    const y8 = Math.min(totalHoldYears, 20);
+    const y5 = Math.max(totalHoldYears - 20, 0);
+    el('resRateDesc').textContent = y5 > 0 ? `20년 8% + ${y5}년 5%` : `${y8}년 연단리 8%`;
+
+    return { principalMan, estBaseMan, mult, monLow, monHigh, totalHoldYears };
+  }
+
+  document.querySelectorAll('#genderSeg button').forEach(b => b.addEventListener('click', () => {
+    state.gender = b.dataset.val; saveState(); calc();
+  }));
+  document.querySelectorAll('#payChips button').forEach(b => b.addEventListener('click', () => {
+    state.payYears = Number(b.dataset.val); saveState(); calc();
+  }));
+  el('payRange').addEventListener('input', (e) => { state.payYears = Number(e.target.value); saveState(); calc(); });
+  document.querySelectorAll('#premChips button').forEach(b => b.addEventListener('click', () => {
+    state.prem = Number(b.dataset.val); saveState(); calc();
+  }));
+  document.querySelectorAll('#startChips button').forEach(b => b.addEventListener('click', () => {
+    state.startAge = Number(b.dataset.val); saveState(); calc();
+  }));
+
+  el('ageRange').addEventListener('input', (e) => { state.age = Number(e.target.value); saveState(); calc(); });
+  el('premRange').addEventListener('input', (e) => { state.prem = Number(e.target.value); saveState(); calc(); });
+  el('startRange').addEventListener('input', (e) => { state.startAge = Number(e.target.value); saveState(); calc(); });
+
+  el('copyBtn').addEventListener('click', () => {
+    const r = calc();
+    const g = state.gender === 'F' ? '여성' : '남성';
+    const text = [
+      '[IBK 평생보증 변액연금 설계서 요청]',
+      `- 성별/현재나이: ${g} / 만 ${state.age}세`,
+      `- 월 납입액/기간: 월 ${state.prem}만원 / ${state.payYears}년납 (총 원금 ${formatManwon(r.principalMan)})`,
+      `- 희망 연금개시: 만 ${state.startAge}세 (${r.totalHoldYears}년 운용)`,
+      `- 계산 참고치: 보증기준액 약 ${formatManwon(r.estBaseMan)} (예상 월 ${r.monLow}~${r.monHigh}만원)`
+    ].join('\n');
+
+    el('summaryText').textContent = text;
+    el('summaryBox').style.display = 'block';
+  });
+
+  calc();
+</script>
+</body>
+</html>
